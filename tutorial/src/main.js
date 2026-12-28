@@ -7,6 +7,8 @@ import { array } from "three/tsl";
 
 // scene, camera, render
 //scene holds conatiner for everything
+
+
 const scene = new THREE.Scene();
 
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
@@ -19,12 +21,6 @@ camera.position.setZ(30);
 
 renderer.render(scene, camera);
 
-const geometry = new THREE.TorusGeometry(10,3,16,100);
-//color or texture
-const material = new THREE.MeshStandardMaterial({color: 0xFF6347, wireframe: true});
-const torus = new THREE.Mesh(geometry, material);
-
-scene.add(torus);
 
 const pointlight = new THREE.PointLight(0xfffff, 300);
 pointlight.position.set(5,5,5);
@@ -44,21 +40,38 @@ scene.add(lightHelper, gridHelper)
 const controls = new OrbitControls(camera, renderer.domElement);
 //game loop
 
-function addStar() {
-  const geometry = new THREE.SphereGeometry(0.25,24,24);
-  const material = new THREE.MeshStandardMaterial({color: 0xffffff})
-  const star = new THREE.Mesh(geometry, material);
+// const origin = new THREE.Vector3(0, 0, 10);
+// const vector = new THREE.Vector3(0, 0, 0);
 
-  const [x,y,z] = Array(3).fill().map(() => THREE.MathUtils.randFloatSpread(100));
+// const arrow = new THREE.ArrowHelper(
+//   -vector.clone().normalize(),
+//   origin,
+//   vector.length(),
+//   0x00ff00
+// );
+
+function vector_maker([ox,oy,oz],[dirx,diry,dirz]) {
+  const origin = new THREE.Vector3(ox, oy, oz);
+  const direction = new THREE.Vector3(dirx, diry, dirz);
+  const length = direction.length();
+
+  if (length === 0) return;
+
+  const arrow = new THREE.ArrowHelper(direction.normalize(), origin, length, 0x00ff00);
+  scene.add(arrow);
 }
+
+
 
 function animate() {
   requestAnimationFrame(animate); //call animate function when the browser is ready
-  // torus.rotation.x += 0.01;
   renderer.render(scene, camera);
 
 
   controls.update();
 }
+// console.log(vector)
+// console.log(`vector length = ${vector.length()}`)
 
+vector_maker([0,10,0],[0,-10,0])
 animate()
