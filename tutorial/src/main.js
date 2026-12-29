@@ -37,6 +37,14 @@ INIT.my_light(scene, pointlight)
 INIT.helpers(scene, pointlight)
 add_labeled_axes(scene)
 
+const elevation = document.querySelector("#elevation")
+const elevation_value = document.querySelector("#elevation_value")
+
+const roll = document.querySelector("#roll")
+const roll_value = document.querySelector("#roll_value")
+
+update_elevation()
+update_roll_display()
 
 //first instances
 
@@ -89,30 +97,10 @@ function front_view_arrows (roll_deg,elv_deg, x) {
 }
 
 
-
-function main_loop() {
-  requestAnimationFrame(main_loop); //call animate function when the browser is ready
-  controls.update();
-  renderer.render(scene, camera);
-}
-
-
-
-const elevation = document.querySelector("#elevation")
-const elevation_value = document.querySelector("#elevation_value")
-
-const roll = document.querySelector("#roll")
-const roll_value = document.querySelector("#roll_value")
-
 function update_elevation() {
   elevation_value.textContent = `${elevation.value}°`
   side_view_arrow(elevation.valueAsNumber)
 }
-
-
-
-//front value 
-
 
 function update_roll_display() {
   roll_value.textContent  = `${roll.value}°`
@@ -124,14 +112,11 @@ function update_roll_display() {
 
 }
 
-
-
-
-
-
-
-update_elevation()
-update_roll_display()
+function main_loop() {
+  requestAnimationFrame(main_loop); //call animate function when the browser is ready
+  controls.update();
+  renderer.render(scene, camera);
+}
 
 main_loop()
 
