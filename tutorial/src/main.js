@@ -114,6 +114,8 @@ function side_view_arrow(elv_deg) {
 }
 
 
+
+
 function side_view_loop() {
   requestAnimationFrame(animate); //call animate function when the browser is ready
   renderer.render(scene, camera);
@@ -135,9 +137,20 @@ function update_elevation() {
 }
 
 elevation.addEventListener("input", update_elevation)
-
 //just adds them initally
 update_elevation()
+
+
+//front value 
+const roll = document.querySelector("#roll")
+const roll_value = document.querySelector("#roll_value")
+
+function update_roll_display() {
+  roll_value.textContent  = `${roll.value}°`
+
+}
+
+roll.addEventListener("input", update_roll_display)
 
 
 

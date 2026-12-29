@@ -19,3 +19,5 @@ function ground_distance(h,angle_deg) {
     }
     return h/Math.tan(angle_deg * Math.PI/180)
 }
+
+// export function frin
