@@ -59,6 +59,8 @@ const controls = new OrbitControls(camera, renderer.domElement);
 //   0x00ff00
 // );
 
+const arrows = []
+
 function vector_maker([ox,oy,oz],[dirx,diry,dirz], color) {
   const origin = new THREE.Vector3(ox, oy, oz);
   const direction = new THREE.Vector3(dirx, diry, dirz).sub(origin);
@@ -68,6 +70,8 @@ function vector_maker([ox,oy,oz],[dirx,diry,dirz], color) {
 
   const arrow = new THREE.ArrowHelper(direction.normalize(), origin, length, color);
   scene.add(arrow);
+  //why
+  arrows.push(arrow) //what this doing
 }
 
 
@@ -86,9 +90,16 @@ function animate() {
 // console.log(vector)
 // console.log(`vector length = ${vector.length()}`)
 
-function side_view_static() {
+function side_view_static(elv_deg) {
+
+   for (const arrow of arrows) {
+    scene.remove(arrow)
+    arrow.line.material.dispose()
+    arrow.cone.material.dispose()
+  }
+  arrows.length = 0
+
   const height = 10
-  const elv_deg = 45
   const FOVy_deg = 30
   const [dcentrex,d_nearx, d_farx] = WAY.side_centre(height, elv_deg, FOVy_deg)
   vector_maker([0,0,10],[dcentrex,0,0], "#FF0000")
@@ -118,7 +129,16 @@ function side_view_loop() {
 
 // vector_maker([0,0,10],[0,0,-10])
 // animate()
-side_view_static()
+const elevation = document.querySelector("#elevation")
+const elevation_value = document.querySelector("#elevation_value")
+
+function update_elevation() {
+  elevation_value.textContent = `${elevation.value}°`
+  side_view_static(elevation.valueAsNumber)
+}
+
+elevation.addEventListener("input", update_elevation)
+update_elevation()
 side_view_loop()
 
 
