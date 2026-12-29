@@ -58,10 +58,12 @@ const controls = new OrbitControls(camera, renderer.domElement);
 //   vector.length(),
 //   0x00ff00
 // );
+const side = 0
+const front = 1
 
-const arrows = []
+const side_arrows = []
 
-function vector_maker([ox,oy,oz],[dirx,diry,dirz], color) {
+function vector_maker([ox,oy,oz],[dirx,diry,dirz], color, orien) {
   const origin = new THREE.Vector3(ox, oy, oz);
   const direction = new THREE.Vector3(dirx, diry, dirz).sub(origin);
   const length = direction.length();
@@ -71,7 +73,9 @@ function vector_maker([ox,oy,oz],[dirx,diry,dirz], color) {
   const arrow = new THREE.ArrowHelper(direction.normalize(), origin, length, color);
   scene.add(arrow);
   //why
-  arrows.push(arrow) //what this doing
+  if(orien == side) {
+    side_arrows.push(arrow) //what this doing 
+  }
 }
 
 
@@ -92,20 +96,20 @@ function animate() {
 
 function side_view_arrow(elv_deg) {
 
-   for (const arrow of arrows) {
+   for (const arrow of side_arrows) {
     scene.remove(arrow)
     arrow.line.material.dispose()
     arrow.cone.material.dispose()
   }
-  arrows.length = 0
+  side_arrows.length = 0
 
   const height = 10
   const FOVy_deg = 30
 
   const [dcentrex,d_nearx, d_farx] = WAY.side_centre(height, elv_deg, FOVy_deg)
-  if (dcentrex !== null) {vector_maker([0,0,10],[dcentrex,0,0], "#FF0000")}
-  if (d_nearx !== null) {vector_maker([0,0,10],[d_nearx,0,0], "#18b131")}
-  if (d_farx !== null) {vector_maker([0,0,10],[d_farx,0,0],"#2a18b1")}
+  if (dcentrex !== null) {vector_maker([0,0,10],[dcentrex,0,0], "#FF0000", side)}
+  if (d_nearx !== null) {vector_maker([0,0,10],[d_nearx,0,0], "#18b131", side)}
+  if (d_farx !== null) {vector_maker([0,0,10],[d_farx,0,0],"#2a18b1", side)}
   
 }
 
@@ -131,7 +135,12 @@ function update_elevation() {
 }
 
 elevation.addEventListener("input", update_elevation)
+
+//just adds them initally
 update_elevation()
+
+
+
 side_view_loop()
 
 
