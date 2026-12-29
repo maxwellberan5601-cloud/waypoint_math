@@ -1,6 +1,8 @@
 import "./style.css"
 
 import * as THREE from "three";
+import * as WAY from "./way_point_math.js"
+import { add_labeled_axes } from "./labeled_axes.js"
 
 import {OrbitControls} from "three/examples/jsm/controls/OrbitControls";
 import { array } from "three/tsl";
@@ -17,7 +19,10 @@ const renderer = new THREE.WebGLRenderer({canvas: document.querySelector("#bg"),
 
 renderer.setPixelRatio(window.devicePixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
-camera.position.setZ(30);
+
+camera.up.set(0, 0, 1);
+camera.position.set(20, -20, 15);
+camera.lookAt(0, 0, 0);
 
 renderer.render(scene, camera);
 
@@ -33,9 +38,13 @@ const lightHelper = new THREE.PointLightHelper(pointlight) //visualise where
 
 const gridHelper = new THREE.GridHelper(200, 50); 
 
+gridHelper.rotation.x = Math.PI / 2;
+
 scene.add(lightHelper, gridHelper);
 
 scene.add(lightHelper, gridHelper)
+
+add_labeled_axes(scene)
 
 const controls = new OrbitControls(camera, renderer.domElement);
 //game loop
@@ -50,16 +59,20 @@ const controls = new OrbitControls(camera, renderer.domElement);
 //   0x00ff00
 // );
 
-function vector_maker([ox,oy,oz],[dirx,diry,dirz]) {
+function vector_maker([ox,oy,oz],[dirx,diry,dirz], color) {
   const origin = new THREE.Vector3(ox, oy, oz);
-  const direction = new THREE.Vector3(dirx, diry, dirz);
+  const direction = new THREE.Vector3(dirx, diry, dirz).sub(origin);
   const length = direction.length();
 
   if (length === 0) return;
 
-  const arrow = new THREE.ArrowHelper(direction.normalize(), origin, length, 0x00ff00);
+  const arrow = new THREE.ArrowHelper(direction.normalize(), origin, length, color);
   scene.add(arrow);
 }
+
+
+
+
 
 
 
@@ -73,5 +86,40 @@ function animate() {
 // console.log(vector)
 // console.log(`vector length = ${vector.length()}`)
 
-vector_maker([0,10,0],[0,-10,0])
-animate()
+function side_view_static() {
+  const height = 10
+  const elv_deg = 45
+  const FOVy_deg = 30
+  const [dcentrex,d_nearx, d_farx] = WAY.side_centre(height, elv_deg, FOVy_deg)
+  vector_maker([0,0,10],[dcentrex,0,0], "#FF0000")
+  vector_maker([0,0,10],[d_nearx,0,0], "#18b131")
+  vector_maker([0,0,10],[d_farx,0,0],"#2a18b1")
+}
+
+function side_view_update() {
+  const height = 10
+  const elv_deg = 45
+  const FOVy_deg = 30
+  const [dcentrex,d_nearx, d_farx] = WAY.side_centre(height, elv_deg, FOVy_deg)
+  vector_maker([0,0,10],[dcentrex,0,0], "#FF0000")
+  vector_maker([0,0,10],[d_nearx,0,0], "#18b131")
+  vector_maker([0,0,10],[d_farx,0,0],"#2a18b1")
+}
+
+function side_view_loop() {
+  requestAnimationFrame(animate); //call animate function when the browser is ready
+  renderer.render(scene, camera);
+
+
+  controls.update();
+}
+
+
+
+// vector_maker([0,0,10],[0,0,-10])
+// animate()
+side_view_static()
+side_view_loop()
+
+
+
