@@ -37,19 +37,22 @@ export function front_vectors(h, elv_deg, FOVx_deg) {
 
 
 
-export function xy_to_pixel(elv_deg,h,x,y, W_res, H_res, FOVx_deg, FOVy_deg) {
-    const FOVx_rad = FOVx_deg*Math.PI/180
-    const FOVy_rad = FOVy_deg*Math.PI/180
-    const elv_rad = elv_deg*Math.PI/180
-
-    fx = W/(2*Math.tan(FOVx_rad/2))
-    fy = H/(2*Math.tan(FOVy_rad/2))
-    Yc = h*Math.cos(elv_rad)-y*Math.sin(elv_rad)
-    Xc = x
-    Zc = Y*Math.cos(elv_rad) + h*Math.sin(elv_rad)
-    
-    u = (fx*Xc/Zc)+(W_res/2)
-    v = fy*(Yc/Zc) + (H_res/2)
+export function xy_to_pixel(XG, fx, h, W_res, YG, fy, H_res) {
+    const u = x_to_pixel(XG, fx, h, W_res) 
+    const v = y_to_pixel(YG, fy, h, H_res)
     return [u,v]
+}
+
+//making Sw what ever I want
+function x_to_pixel(XG, fx, h, W_res) {
+    const Sw = 300 //cause I said so
+    const u = (fx*W_res/Sw)*(XG/h) +W_res/2
+    return u
+}
+
+function y_to_pixel(YG, fy, h, H_res) {
+    const Sh = 300 //cause I said so
+    const u = (fy*H_res/Sh)*(YG/h) +H_res/2
+    return u
 }
 
