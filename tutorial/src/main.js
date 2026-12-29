@@ -82,6 +82,9 @@ function vector_maker([ox,oy,oz],[dirx,diry,dirz], color, orien) {
   if(orien == side) {
     side_arrows.push(arrow) //what this doing 
   }
+  if(orien == front) {
+    side_arrows.push(arrow) //what this doing 
+  }
 }
 
 
@@ -118,7 +121,7 @@ function side_view_arrow(elv_deg) {
   
 }
 
-function front_view_arrows (roll_deg) {
+function front_view_arrows (roll_deg,elv_deg, x) {
   for (const arrow of front_arrows) {
     scene.remove(arrow)
     arrow.line.material.dispose()
@@ -129,8 +132,8 @@ function front_view_arrows (roll_deg) {
 
 
   const [y_left,y_right] = WAY.front_vectors(height, elv_deg, FOVy_deg)
-  vector_maker([0,0,10],[y_left,0,0], "#FF0000", front)
-  vector_maker([0,0,10],[y_right,0,0], "#18b131", front)
+  vector_maker([0,0,10],[x,y_left,0], "#FF0000", front)
+  vector_maker([0,0,10],[x, y_right,0,0], "#18b131", front)
 }
 
 
@@ -155,7 +158,11 @@ function update_elevation() {
   side_view_arrow(elevation.valueAsNumber)
 }
 
-elevation.addEventListener("input", update_elevation)
+elevation.addEventListener("input", () => {
+  update_elevation()
+  update_roll_display()
+})
+
 //just adds them initally
 update_elevation()
 
@@ -166,10 +173,19 @@ const roll_value = document.querySelector("#roll_value")
 
 function update_roll_display() {
   roll_value.textContent  = `${roll.value}°`
-  front_view_arrows (roll.valueAsNumber)
+  const [dcentrex,d_nearx, d_farx] = WAY.side_vectors(height, elevation.valueAsNumber, FOVy_deg)
+  front_view_arrows (roll.valueAsNumber,elevation.valueAsNumber, dcentrex)
+  front_view_arrows(roll.valueAsNumber,elevation.valueAsNumber+FOVx_deg/2, d_nearx)
+  front_view_arrows(roll.valueAsNumber,elevation.valueAsNumber-FOVx_deg/2, d_farx)
+
 }
 
-roll.addEventListener("input", update_roll_display)
+roll.addEventListener("input", () => {
+  update_elevation()
+  update_roll_display()
+})
+
+update_roll_display()
 
 
 
