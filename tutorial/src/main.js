@@ -112,11 +112,30 @@ function update_roll_display() {
 
 }
 
+
+function place_dot(x, y, z, color) {
+  const shape = new THREE.SphereGeometry(0.2, 16, 16)
+  const material = new THREE.MeshBasicMaterial({ color })
+  const dot = new THREE.Mesh(shape, material)
+
+  dot.position.set(x, y, z)
+  scene.add(dot)
+  return dot
+}
+
 function main_loop() {
   requestAnimationFrame(main_loop); //call animate function when the browser is ready
   controls.update();
   renderer.render(scene, camera);
 }
+
+
+
+
+
+const dot_x = 12
+const dot_y = 2
+place_dot(dot_x,dot_y,0," #da2b37")
 
 main_loop()
 

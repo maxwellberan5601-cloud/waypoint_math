@@ -28,3 +28,7 @@ function add_axis_label(scene, letter, color, x, y, z) {
   label.scale.set(2, 2, 1)
   scene.add(label)
 }
+
+export function camera_mointor(W_res, H_res, scale) {
+  
+}

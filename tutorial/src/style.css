@@ -6,3 +6,33 @@ canvas {
   display: block;
 }
 
+/* #info_box {
+  position: fixed;
+  top: 55px;
+  left: 20px;
+  width: 290px;
+  height: 175px;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 2px solid royalblue;
+  background: rgba(0, 0, 0, 0.75);
+  color: white;
+  z-index: 1;
+  pointer-events: none;
+} */
+
+
+.info_box {
+  position: fixed;
+  top: 55px;
+  left: 20px;
+  width: 290px;
+  height: 175px;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 2px solid rgb(30, 50, 201);
+  background: rgba(0, 0, 0, 0.75);
+  color: white;
+  z-index: 1;
+  pointer-events: none;
+}
