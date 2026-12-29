@@ -90,7 +90,7 @@ function animate() {
 // console.log(vector)
 // console.log(`vector length = ${vector.length()}`)
 
-function side_view_static(elv_deg) {
+function side_view_arrow(elv_deg) {
 
    for (const arrow of arrows) {
     scene.remove(arrow)
@@ -101,21 +101,14 @@ function side_view_static(elv_deg) {
 
   const height = 10
   const FOVy_deg = 30
+
   const [dcentrex,d_nearx, d_farx] = WAY.side_centre(height, elv_deg, FOVy_deg)
-  vector_maker([0,0,10],[dcentrex,0,0], "#FF0000")
-  vector_maker([0,0,10],[d_nearx,0,0], "#18b131")
-  vector_maker([0,0,10],[d_farx,0,0],"#2a18b1")
+  if (dcentrex !== null) {vector_maker([0,0,10],[dcentrex,0,0], "#FF0000")}
+  if (d_nearx !== null) {vector_maker([0,0,10],[d_nearx,0,0], "#18b131")}
+  if (d_farx !== null) {vector_maker([0,0,10],[d_farx,0,0],"#2a18b1")}
+  
 }
 
-function side_view_update() {
-  const height = 10
-  const elv_deg = 45
-  const FOVy_deg = 30
-  const [dcentrex,d_nearx, d_farx] = WAY.side_centre(height, elv_deg, FOVy_deg)
-  vector_maker([0,0,10],[dcentrex,0,0], "#FF0000")
-  vector_maker([0,0,10],[d_nearx,0,0], "#18b131")
-  vector_maker([0,0,10],[d_farx,0,0],"#2a18b1")
-}
 
 function side_view_loop() {
   requestAnimationFrame(animate); //call animate function when the browser is ready
@@ -134,7 +127,7 @@ const elevation_value = document.querySelector("#elevation_value")
 
 function update_elevation() {
   elevation_value.textContent = `${elevation.value}°`
-  side_view_static(elevation.valueAsNumber)
+  side_view_arrow(elevation.valueAsNumber)
 }
 
 elevation.addEventListener("input", update_elevation)
