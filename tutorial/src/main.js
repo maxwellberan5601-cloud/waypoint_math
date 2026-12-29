@@ -11,6 +11,11 @@ import { array } from "three/tsl";
 //scene holds conatiner for everything
 
 
+const height = 10
+const FOVy_deg = 30
+const FOVx_deg = 30
+
+
 const scene = new THREE.Scene();
 
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
@@ -62,6 +67,7 @@ const side = 0
 const front = 1
 
 const side_arrows = []
+const front_arrows = []
 
 function vector_maker([ox,oy,oz],[dirx,diry,dirz], color, orien) {
   const origin = new THREE.Vector3(ox, oy, oz);
@@ -103,16 +109,29 @@ function side_view_arrow(elv_deg) {
   }
   side_arrows.length = 0
 
-  const height = 10
-  const FOVy_deg = 30
 
-  const [dcentrex,d_nearx, d_farx] = WAY.side_centre(height, elv_deg, FOVy_deg)
+
+  const [dcentrex,d_nearx, d_farx] = WAY.side_vectors(height, elv_deg, FOVy_deg)
   if (dcentrex !== null) {vector_maker([0,0,10],[dcentrex,0,0], "#FF0000", side)}
   if (d_nearx !== null) {vector_maker([0,0,10],[d_nearx,0,0], "#18b131", side)}
   if (d_farx !== null) {vector_maker([0,0,10],[d_farx,0,0],"#2a18b1", side)}
   
 }
 
+function front_view_arrows (roll_deg) {
+  for (const arrow of front_arrows) {
+    scene.remove(arrow)
+    arrow.line.material.dispose()
+    arrow.cone.material.dispose()
+  }
+  front_arrows.length = 0
+
+
+
+  const [y_left,y_right] = WAY.front_vectors(height, elv_deg, FOVy_deg)
+  vector_maker([0,0,10],[y_left,0,0], "#FF0000", front)
+  vector_maker([0,0,10],[y_right,0,0], "#18b131", front)
+}
 
 
 
@@ -147,7 +166,7 @@ const roll_value = document.querySelector("#roll_value")
 
 function update_roll_display() {
   roll_value.textContent  = `${roll.value}°`
-
+  front_view_arrows (roll.valueAsNumber)
 }
 
 roll.addEventListener("input", update_roll_display)
