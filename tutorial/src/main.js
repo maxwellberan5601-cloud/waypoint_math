@@ -25,6 +25,8 @@ const FOVx_deg = 30
 const side = 0
 const front = 1
 
+const origin_v = [0,0,height]
+
 const side_arrows = []
 const front_arrows = []
 
@@ -51,12 +53,14 @@ const global_az = document.querySelector("#global_az")
 const global_az_value = document.querySelector("#global_az_value")
 
 update_elevation()
-update_roll_display()
+update_side_display()
 
 //first instances
 
 
-function vector_maker([ox,oy,oz],[dirx,diry,dirz], color, orien) {
+function vector_maker(origin_v,dir_v, color, orien) {
+  const [ox,oy,oz] = origin_v
+  const [dirx,diry,dirz] = dir_v
   const origin = new THREE.Vector3(ox, oy, oz);
   const direction = new THREE.Vector3(dirx, diry, dirz).sub(origin);
   const length = direction.length();
@@ -91,7 +95,7 @@ function side_view_arrow(elv_deg) {
   
 }
 
-function side_view_arrow_global(elv_deg, global_az_deg) {
+function centre_side_view_arrow_global(elv_deg, global_az_deg) {
   const h = 10
 
    for (const arrow of side_arrows) {
@@ -104,13 +108,12 @@ function side_view_arrow_global(elv_deg, global_az_deg) {
   // const [XG_centre,YG_centre, XG_near, YG_near, XG_far, YG_far] = WAY.side_vectors_global(height, elv_deg, FOVy_deg, global_az_deg)
   const {centre_G : [XG_centre,YG_centre],
     centre_near_G: [XG_near,YG_near],
-    centre_far_G: [XG_far,YG_far]} = WAY.corner_vectors(h, elv_deg, FOVy_deg, global_az_deg);
+    centre_far_G: [XG_far,YG_far]} = WAY.centre_side_vectors_global(height,elv_deg, FOVy_deg, global_az_deg);
   if ((XG_centre !== null) ||  (YG_centre !== null)) {vector_maker([0,0,10],[XG_centre,YG_centre,0], "#FF0000", side)}
   if ((XG_near !== null) ||  (YG_near !== null)) {vector_maker([0,0,10],[XG_near,YG_near,0], "#18b131", side)}
   if ((XG_far !== null) ||  (YG_far !== null)) {vector_maker([0,0,10],[XG_far,YG_far,0],"#2a18b1", side)}
   
 }
-
 
 
 function front_view_arrows (roll_deg,elv_deg, x) {
@@ -138,25 +141,39 @@ function update_system_global() {
   global_az_value.textContent = `${global_az.value}°`
   const elv_deg = elevation.valueAsNumber 
   const global_az_deg = global_az.valueAsNumber
-  side_view_arrow_global(elv_deg, global_az_deg) 
+  centre_side_view_arrow_global(elv_deg, global_az_deg) 
+
   
 }
 
-function update_roll_display() {
+function front_arrows_global(h, elv_deg, FOVy_deg, FOVx_deg, global_az_deg) {
+  const [top_left_G, top_right_G, 
+        side_centre_left_G, side_centre_right_G, 
+        bottom_left_G, bottom_right_G]  = WAY.main_point_vectors(h, elv_deg, FOVy_deg, FOVx_deg, global_az_deg)
+  
+  if (top_left_G !== null) {vector_maker(origin_v,top_left_G,"#FF0000",side)}
+  // if (side_far_left_G !== null) {vector_maker([0,0,h],[side_far_left_G,side_far_right_G,0],"#18b131",side)}
+
+
+
+// "#2a18b1"
+
+
+}
+
+function update_side_display() {
   roll_value.textContent  = `${roll.value}°`
   const elv_deg = elevation.valueAsNumber
   const [dcentrex,d_nearx, d_farx] = WAY.side_vectors(height, elv_deg, FOVy_deg)
   front_view_arrows (roll.valueAsNumber,elv_deg, dcentrex)
   front_view_arrows(roll.valueAsNumber,elv_deg+FOVx_deg/2, d_nearx)
   front_view_arrows(roll.valueAsNumber, elv_deg-FOVx_deg/2, d_farx)
-  
-
 }
 
 
 function place_dot(x, y, z, color) {
   const shape = new THREE.SphereGeometry(0.2, 16, 16)
-  const material = new THREE.MeshBasicMaterial({ color })
+  const material = new THREE.MeshBasicMaterial({color: "#2a18b1"})
   const dot = new THREE.Mesh(shape, material)
 
   dot.position.set(x, y, z)

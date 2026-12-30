@@ -15,27 +15,6 @@ export function side_vectors(h, elv_deg, FOVy_deg){
     return [dcentre,d_near, d_far]
 }
 
-export function side_vectors_global(h, elv_deg, FOVy_deg, global_az_deg) {
-
-    const dcentre = ground_distance(h,elv_deg)
-    const d_near = ground_distance(h,elv_deg+FOVy_deg/2)
-    const d_far = ground_distance(h,elv_deg-FOVy_deg/2)
-
-
-    const global_az_rad = global_az_deg*Math.PI/180
-    const YG_centre = dcentre*Math.sin(global_az_rad)
-    const XG_centre = dcentre*Math.cos(global_az_rad)
-
-    const YG_near = d_near*Math.sin(global_az_rad)
-    const XG_near = d_near*Math.cos(global_az_rad)
-
-    const YG_far = d_far*Math.sin(global_az_rad)
-    const XG_far = d_far*Math.cos(global_az_rad)
-
-    return {centre_G : [XG_centre,YG_centre],
-            centre_near_G : [XG_near, YG_near],
-            centre_far_G : [XG_far, YG_far]}
-}
 
 
 function ground_distance(h,angle_deg) {
@@ -59,17 +38,54 @@ export function front_vectors_relative(h, camera_deg, FOVx_deg) {
 
 
 
-export function corner_vectors(h, elv_deg, FOVy_deg, global_az_deg) {
-    const {centre_G, centre_near_G,centre_far_G} = side_vectors_global(h, elv_deg, FOVy_deg, global_az_deg)
-    // const [centre_left, centre_right] = front_vectors_relative(h, camera_deg, FOVx_deg)
-    return {centre_G, centre_near_G,centre_far_G}
+export function centre_side_vectors_global(h, elv_deg, FOVy_deg, global_az_deg) {
 
-    // const [centre_left, centre_right] = front_vectors(h, elv_deg, FOVx_deg)
-    // const [far_left, far_right] = front_vectors(h, elv_deg+FOVy_deg/2, FOVx_deg)
-    // const [near_left, near_right] = front_vectors(h, elv_deg-FOVy_deg/2, FOVx_deg)
+    const dcentre = ground_distance(h,elv_deg)
+    const d_near = ground_distance(h,elv_deg+FOVy_deg/2)
+    const d_far = ground_distance(h,elv_deg-FOVy_deg/2)
 
 
+    const global_az_rad = global_az_deg*Math.PI/180
+    const YG_centre = dcentre*Math.sin(global_az_rad)
+    const XG_centre = dcentre*Math.cos(global_az_rad)
+
+    const YG_near = d_near*Math.sin(global_az_rad)
+    const XG_near = d_near*Math.cos(global_az_rad)
+
+    const YG_far = d_far*Math.sin(global_az_rad)
+    const XG_far = d_far*Math.cos(global_az_rad)
+
+    return {centre_G : [XG_centre,YG_centre],
+            centre_near_G : [XG_near, YG_near],
+            centre_far_G : [XG_far, YG_far]}
 }
+
+// export fucntion centre_
+
+// //unsure about x 
+
+
+// export function main_point_vectors(h, elv_deg, FOVy_deg, FOVx_deg, global_az_deg) {
+//     const {centre_G : [XG_centre,YG_centre],
+//             centre_near_G : [XG_near, YG_near],
+//             centre_far_G : [XG_far, YG_far]} = side_vectors_global(h, elv_deg, FOVy_deg, global_az_deg)
+
+//     const [centre_left, centre_right] = front_vectors_relative(h, elv_deg, FOVx_deg)
+//     const [centre_near_left, centre_near_right] = front_vectors_relative(h, elv_deg-FOVy_deg/2, FOVx_deg)
+//     const [centre_far_left, centre_far_right] = front_vectors_relative(h, elv_deg+FOVy_deg/2, FOVx_deg)
+
+//     const centre_G = [XG_centre,YG_centre,0]
+//     const side_centre_left_G = [XG_centre,YG_centre+centre_left,0]
+//     const side_centre_right_G = [XG_centre,YG_centre+centre_right,0]
+
+//     const bottom_left_G = [XG_near,YG_near+centre_near_left,0]
+//     const bottom_right_G = [XG_near,YG_near+centre_near_right,0]
+
+//     const top_left_G = [XG_far,YG_far+centre_far_left,0]
+//     const top_right_G = [XG_far,YG_far+centre_far_right,0]
+
+//     return [top_left_G, top_right_G, side_centre_left_G, centre_G, side_centre_right_G, bottom_left_G, bottom_right_G]
+// }
 
 
 
