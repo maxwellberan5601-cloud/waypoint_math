@@ -11,6 +11,7 @@ import * as VEC from "./vector_display.js"
 
 import {OrbitControls} from "three/examples/jsm/controls/OrbitControls";
 import { array } from "three/tsl";
+import { or } from "three/tsl";
 
 
 // scene, camera, render
@@ -95,23 +96,34 @@ function side_view_arrow(elv_deg) {
   
 }
 
-function centre_side_view_arrow_global(elv_deg, global_az_deg) {
-  const h = 10
-
-   for (const arrow of side_arrows) {
+function reset_arrow_arrays() {
+    for (const arrow of side_arrows) {
     scene.remove(arrow)
     arrow.line.material.dispose()
     arrow.cone.material.dispose()
   }
   side_arrows.length = 0
+}
+
+function centre_side_view_arrow_global(elv_deg, global_az_deg) {
+  reset_arrow_arrays()
 
   // const [XG_centre,YG_centre, XG_near, YG_near, XG_far, YG_far] = WAY.side_vectors_global(height, elv_deg, FOVy_deg, global_az_deg)
-  const {centre_G : [XG_centre,YG_centre],
-    centre_near_G: [XG_near,YG_near],
-    centre_far_G: [XG_far,YG_far]} = WAY.centre_side_vectors_global(height,elv_deg, FOVy_deg, global_az_deg);
-  if ((XG_centre !== null) ||  (YG_centre !== null)) {vector_maker([0,0,10],[XG_centre,YG_centre,0], "#FF0000", side)}
-  if ((XG_near !== null) ||  (YG_near !== null)) {vector_maker([0,0,10],[XG_near,YG_near,0], "#18b131", side)}
-  if ((XG_far !== null) ||  (YG_far !== null)) {vector_maker([0,0,10],[XG_far,YG_far,0],"#2a18b1", side)}
+  const [centre_G,centre_near_G,centre_far_G] = WAY.centre_side_vectors_global(height,elv_deg, FOVy_deg, global_az_deg);
+
+  if (centre_G[0]) {vector_maker(origin_v,centre_G, "#FF0000", side)}
+  if (centre_near_G[0]) {vector_maker(origin_v,centre_near_G, "#00ff15", side)}
+  if (centre_far_G[0]) {vector_maker(origin_v,centre_far_G, "#0800ff", side)}
+
+}
+
+function right_side_view_arrow_global(elv_deg, global_az_deg) {
+  // reset_arrow_arrays()
+
+  const [centre_right_G, bottom_right_G, top_right_G] = WAY.right_side_vectors_global(height, elv_deg, FOVy_deg, global_az_deg, FOVx_deg)
+  if (centre_right_G[0] !== null) {vector_maker(origin_v,centre_right_G, "#FF0000", front)}
+  if (bottom_right_G[0] !== null) {vector_maker(origin_v, bottom_right_G, "#18b131", front)}
+  if (top_right_G[0] !== null) {vector_maker(origin_v, top_right_G, "#b118ae", front)}
   
 }
 
@@ -142,6 +154,7 @@ function update_system_global() {
   const elv_deg = elevation.valueAsNumber 
   const global_az_deg = global_az.valueAsNumber
   centre_side_view_arrow_global(elv_deg, global_az_deg) 
+  right_side_view_arrow_global(elv_deg, global_az_deg)
 
   
 }
