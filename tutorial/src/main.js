@@ -1,4 +1,7 @@
+
 import "./style.css"
+
+const ssdds = 3
 
 import * as THREE from "three";
 import * as WAY from "./way_point_math.js"
@@ -43,6 +46,10 @@ const elevation_value = document.querySelector("#elevation_value")
 const roll = document.querySelector("#roll")
 const roll_value = document.querySelector("#roll_value")
 
+
+const global_az = document.querySelector("#global_az")
+const global_az_value = document.querySelector("#global_az_value")
+
 update_elevation()
 update_roll_display()
 
@@ -84,6 +91,28 @@ function side_view_arrow(elv_deg) {
   
 }
 
+function side_view_arrow_global(elv_deg, global_az_deg) {
+  const h = 10
+
+   for (const arrow of side_arrows) {
+    scene.remove(arrow)
+    arrow.line.material.dispose()
+    arrow.cone.material.dispose()
+  }
+  side_arrows.length = 0
+
+  // const [XG_centre,YG_centre, XG_near, YG_near, XG_far, YG_far] = WAY.side_vectors_global(height, elv_deg, FOVy_deg, global_az_deg)
+  const {centre_G : [XG_centre,YG_centre],
+    centre_near_G: [XG_near,YG_near],
+    centre_far_G: [XG_far,YG_far]} = WAY.corner_vectors(h, elv_deg, FOVy_deg, global_az_deg);
+  if ((XG_centre !== null) ||  (YG_centre !== null)) {vector_maker([0,0,10],[XG_centre,YG_centre,0], "#FF0000", side)}
+  if ((XG_near !== null) ||  (YG_near !== null)) {vector_maker([0,0,10],[XG_near,YG_near,0], "#18b131", side)}
+  if ((XG_far !== null) ||  (YG_far !== null)) {vector_maker([0,0,10],[XG_far,YG_far,0],"#2a18b1", side)}
+  
+}
+
+
+
 function front_view_arrows (roll_deg,elv_deg, x) {
   for (const arrow of front_arrows) {
     scene.remove(arrow)
@@ -91,7 +120,7 @@ function front_view_arrows (roll_deg,elv_deg, x) {
     arrow.cone.material.dispose()
   }
   front_arrows.length = 0
-  const [y_left,y_right] = WAY.front_vectors(height, elv_deg, FOVy_deg)
+  const [y_left,y_right] = WAY.front_vectors_relative(height, elv_deg, FOVy_deg)
   vector_maker([0,0,10],[x,y_left,0], "#FF0000", front)
   vector_maker([0,0,10],[x, y_right,0,0], "#18b131", front)
 }
@@ -100,6 +129,17 @@ function front_view_arrows (roll_deg,elv_deg, x) {
 function update_elevation() {
   elevation_value.textContent = `${elevation.value}°`
   side_view_arrow(elevation.valueAsNumber)
+  
+}
+
+
+function update_system_global() {
+  elevation_value.textContent = `${elevation.value}°`
+  global_az_value.textContent = `${global_az.value}°`
+  const elv_deg = elevation.valueAsNumber 
+  const global_az_deg = global_az.valueAsNumber
+  side_view_arrow_global(elv_deg, global_az_deg) 
+  
 }
 
 function update_roll_display() {
@@ -109,6 +149,7 @@ function update_roll_display() {
   front_view_arrows (roll.valueAsNumber,elv_deg, dcentrex)
   front_view_arrows(roll.valueAsNumber,elv_deg+FOVx_deg/2, d_nearx)
   front_view_arrows(roll.valueAsNumber, elv_deg-FOVx_deg/2, d_farx)
+  
 
 }
 
@@ -139,16 +180,23 @@ place_dot(dot_x,dot_y,0," #da2b37")
 
 main_loop()
 
-//async
-elevation.addEventListener("input", () => {
-  update_elevation()
-  update_roll_display()
+// async
+// elevation.addEventListener("input", () => {
+//   update_elevation()
+//   update_roll_display()
+// })
+
+// roll.addEventListener("input", () => {
+//   update_elevation()
+//   update_roll_display()
+// })
+
+elevation.addEventListener("input",update_system_global)
+global_az.addEventListener("input", () => {
+  update_system_global()
 })
 
-roll.addEventListener("input", () => {
-  update_elevation()
-  update_roll_display()
-})
+
 
 
 
