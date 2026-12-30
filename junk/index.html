@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!-- Keep the x control above the circle if they overlap. -->
+    <label style="position: relative; z-index: 1;">
+    x
+      <!-- Start x at zero and move in 0.1 steps within the visible range. -->
+      <input id="x" type="range" min="-4" max="4" step="0.1" value="0">
+      <output id="x_value" for="x">0</output>
+   </label>
+    <!-- Keep the y control above the circle if they overlap. -->
+    <label style="position: relative; z-index: 1;">
+    y
+      <!-- Start y at zero and move in 0.1 steps within the visible range. -->
+      <input id="y" type="range" min="-4" max="4" step="0.1" value="0">
+      <output id="y_value" for="y">0</output>
+   </label>
+    <label style="position: relative; z-index: 1;">
+    sw
+      <!-- Start y at zero and move in 0.1 steps within the visible range. -->
+      <input id="sw" type="range" min="0" max="400" step="1" value="0">
+      <output id="sw_value" for="sw">0</output>
+   </label>
+    <label style="position: relative; z-index: 1;">
+    sh
+      <!-- Start y at zero and move in 0.1 steps within the visible range. -->
+      <input id="sh" type="range" min="0" max="400" step="1" value="0">
+      <output id="sh_value" for="sh">0</output>
+   </label>
+    <!-- Draw a 20px black circle and center it on the calculated position. -->
+    <div id="circle" style="position: fixed; width: 20px; height: 20px; border-radius: 50%; background: black; transform: translate(-50%, -50%);"></div>
+    <!-- Run the slider code after the sliders and circle exist on the page. -->
+    <script src="./test_pixel.js"></script>
+</body>
+</html>
+
