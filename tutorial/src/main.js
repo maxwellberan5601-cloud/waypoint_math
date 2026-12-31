@@ -119,11 +119,12 @@ function centre_side_view_arrow_global(elv_deg, global_az_deg) {
 
 function right_side_view_arrow_global(elv_deg, global_az_deg) {
   // reset_arrow_arrays()
-
-  const [centre_right_G, bottom_right_G, top_right_G] = WAY.right_side_vectors_global(height, elv_deg, FOVy_deg, global_az_deg, FOVx_deg)
-  if (centre_right_G[0] !== null) {vector_maker(origin_v,centre_right_G, "#FF0000", front)}
-  if (bottom_right_G[0] !== null) {vector_maker(origin_v, bottom_right_G, "#18b131", front)}
+  const top_right_G = WAY.right_front_vectors_global(height, elv_deg, FOVy_deg, global_az_deg, FOVx_deg)
+  // const [centre_right_G, bottom_right_G, top_right_G] = WAY.right_side_vectors_global(height, elv_deg, FOVy_deg, global_az_deg, FOVx_deg)
+  // if (centre_right_G[0] !== null) {vector_maker(origin_v,centre_right_G, "#FF0000", front)}
+  // if (bottom_right_G[0] !== null) {vector_maker(origin_v, bottom_right_G, "#18b131", front)}
   if (top_right_G[0] !== null) {vector_maker(origin_v, top_right_G, "#b118ae", front)}
+  // const [x,y] = WAY.front_ground_distances_angle(2, 1, 0) 
   
 }
 
@@ -198,6 +199,7 @@ function main_loop() {
   requestAnimationFrame(main_loop); //call animate function when the browser is ready
   controls.update();
   renderer.render(scene, camera);
+    // const global_az_rad = 26*Math.PI/180
 }
 
 
